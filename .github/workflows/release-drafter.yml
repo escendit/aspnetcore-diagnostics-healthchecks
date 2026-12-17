@@ -24,8 +24,12 @@ permissions:
 jobs:
   auto_label:
     name: "Auto Label"
-    if: github.event_name == 'pull_request'
+    # Skip `unlabeled` so the autolabeler does not re-add a label a maintainer removed.
+    if: github.event_name == 'pull_request' && github.event.action != 'unlabeled'
     permissions:
+      # Job-level permissions replace the workflow-level ones; contents: read is
+      # needed to load the Release Drafter config.
+      contents: read
       pull-requests: write
     runs-on: ubuntu-latest
     steps:
